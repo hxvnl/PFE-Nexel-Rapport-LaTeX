@@ -1,0 +1,134 @@
+% ============================================================
+%  PREAMBULE - Rapport PFE Nexel
+% ============================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------- Langues & polices (XeLaTeX) ----------
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\setotherlanguage{arabic}
+\setotherlanguage{english}
+
+\newfontfamily\arabicfont[Script=Arabic]{Amiri}
+\newfontfamily\arabicfontbold[Script=Arabic]{Amiri Bold}
+
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+
+% Polices élégantes dédiées à la page "Dédicaces"
+\newfontfamily\dedicacescript{DancingScript}[
+  Path = /usr/share/fonts/opentype/dancingscript/,
+  Extension = .otf,
+  UprightFont = *-Regular,
+  BoldFont = *-Bold,
+  Scale=1.15
+]
+\newfontfamily\dedicacefont{EBGaramond12}[
+  Path = /usr/share/fonts/opentype/ebgaramond/,
+  Extension = .otf,
+  UprightFont = *-Regular,
+  ItalicFont = *-Italic,
+  BoldFont = *-Bold,
+  Ligatures=TeX
+]
+
+% ---------- Mise en page ----------
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ---------- Couleurs ----------
+\usepackage{xcolor}
+\definecolor{nexblue}{RGB}{21,54,105}      % bleu des titres de chapitres
+\definecolor{nexblue2}{RGB}{31,78,140}     % bleu secondaire (sections)
+\definecolor{tableheader}{RGB}{230,236,245}
+\definecolor{orangebox}{RGB}{247,203,158}
+
+% ---------- Titres de chapitres/sections ----------
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{nexblue}}
+  {\Large\MakeUppercase{\chaptertitlename} \thechapter}
+  {10pt}
+  {\Huge\color{nexblue}}
+\titlespacing*{\chapter}{0pt}{0pt}{30pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{nexblue}}
+  {\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{nexblue2}}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{nexblue2}}
+  {\thesubsubsection}{0.6em}{}
+
+% ---------- Graphiques / figures ----------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[justification=centering,font=small,labelfont=bf]{caption}
+
+% ---------- Tableaux ----------
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{multirow}
+
+% ---------- Diagrammes (TikZ) ----------
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{listings}
+\lstdefinestyle{plaintext}{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!5},
+  columns=fullflexible,
+  keepspaces=true
+}
+
+% ---------- Listes ----------
+\usepackage{enumitem}
+
+% ---------- En-têtes / pieds de page ----------
+\usepackage{fancyhdr}
+\setlength{\headheight}{14.5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[R]{\small\itshape Nexel -- Rapport de Projet de Fin d'Études}
+\fancyfoot[C]{\thepage}
+
+% ---------- Liens ----------
+\usepackage[hidelinks,colorlinks=true,linkcolor=nexblue,citecolor=nexblue,urlcolor=nexblue2]{hyperref}
+
+% ---------- Table des matières ----------
+\usepackage{tocloft}
+\renewcommand{\cftchapfont}{\bfseries\color{nexblue}}
+\renewcommand{\cftsecfont}{\color{nexblue2}}
+
+% ---------- Cadre décoratif de page ----------
+\usepackage{eso-pic}
+\newcommand{\pageframe}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[nexblue, line width=1.1pt]
+      ([xshift=1.1cm,yshift=-1.1cm]current page.north west) rectangle
+      ([xshift=-1.1cm,yshift=1.1cm]current page.south east);
+    \draw[nexblue2, line width=0.4pt]
+      ([xshift=1.25cm,yshift=-1.25cm]current page.north west) rectangle
+      ([xshift=-1.25cm,yshift=1.25cm]current page.south east);
+  \end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\pageframe}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{ragged2e}
+\usepackage[normalem]{ulem}
+\useunder{\uline}{\ul}{}
+
+\newcommand{\filigrane}[1]{\textbf{#1}}

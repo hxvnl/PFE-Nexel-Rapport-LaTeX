@@ -1,0 +1,288 @@
+% ============================================================
+%  CHAPITRE V
+% ============================================================
+\clearpage
+\chapter{Réalisation, Implémentation et Validation}
+
+\section*{Introduction du chapitre}
+
+Après avoir posé le cadre problématique, spécifié les besoins, modélisé
+l'architecture UML et sélectionné l'environnement technologique, ce chapitre
+présente la concrétisation effective de la plateforme Nexel. Il détaille
+successivement les interfaces graphiques réalisées, le module de planification
+automatisée, l'espace de communication unifié, ainsi que la stratégie
+d'assurance qualité mise en œuvre pour valider la conformité du système aux
+exigences fonctionnelles et sécuritaires définies en amont.
+
+\section{Architecture applicative des interfaces et écrans de l'application}
+
+Cette section présente l'implémentation concrète, ergonomique et technique des
+différentes interfaces graphiques constituant la plateforme Nexel. Elle fournit le
+cadre visuel et structurel nécessaire à l'intégration des captures d'écran du système,
+mettant en évidence l'expérience utilisateur (UI/UX) et l'interactivité des
+composants.
+
+\begin{minipage}{\textwidth}
+\subsection{Écran de Connexion et de Vérification d'Identité (Interface de Login)}
+
+L'interface de connexion constitue la porte d'entrée du système Nexel. Conçue de
+manière épurée, moderne et sécurisée, elle dispose de champs de saisie
+rigoureusement contrôlés pour l'adresse e-mail et le mot de passe, empêchant toute
+tentative d'injection élémentaire.
+
+Cet écran intègre une gestion dynamique et réactive des erreurs visuelles (alertes
+en temps réel via des composants de notification en cas de champs vides, de format
+d'email invalide ou d'identifiants incorrects). C'est précisément à partir de cette
+interface, après validation des requêtes par le backend, que le jeton de sécurité
+JWT est récupéré, décodé pour identifier le rôle de l'utilisateur, et \textbf{conservé
+dans la session locale (localStorage) pour maintenir la persistance de la connexion
+--- voir 4.2 pour les limites de ce choix et la piste d'amélioration proposée.}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{img/scr_login.jpg}
+\caption{Écran de connexion Nexel}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+\subsection{Tableau de bord panoramique de l'administrateur général (Admin Dashboard)}
+
+Cette interface hautement stratégique offre aux gestionnaires et administrateurs une
+vue globale, panoramique et analytique sur l'ensemble des activités opérationnelles
+de l'organisation. Elle centralise des indicateurs clés de performance (KPIs)
+calculés et mis à jour en temps réel, tels que le taux d'avancement global des
+projets en cours, le volume des tâches en attente, et la répartition équitable de la
+charge de travail entre les collaborateurs.
+
+Conçue selon les standards des tableaux de bord administratifs, elle intègre des
+composants graphiques interactifs et donne un accès direct et privilégié aux outils
+de configuration des comptes utilisateurs, ainsi qu'aux modules de planification
+macroscopique.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{img/scr_admin_dashboard.jpg}
+\caption{Tableau de bord de l'administrateur général}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+\subsection{Interface focus employé et mise à jour des états opérationnels (Employee Workspace)}
+
+Conçue spécifiquement pour maximiser la productivité individuelle et éviter la
+surcharge cognitive, cette interface filtre et affiche exclusivement les informations
+et assignations pertinentes pour l'employé connecté. Elle présente une vue épurée
+sous forme de liste dynamique ou de tableau Kanban des tâches assignées, classées
+méthodiquement par ordre de priorité et par échéance temporelle.
+
+L'employé peut, via des actions intuitives et fluides, modifier l'état opérationnel
+d'une tâche (A faire, En cours, Terminé). Cette interaction déclenche
+immédiatement une requête HTTP asynchrone, entraînant une mise à jour
+instantanée et sécurisée dans la base de données MySQL et notifiant le gestionnaire
+du changement de statut.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{img/scr_employee_workspace.jpg}
+\caption{Espace de travail de l'employé -- Mes Missions}
+\end{figure}
+\end{minipage}
+
+\section{Module de planification macro et micro avancée (Automated Planning Workflow)}
+
+\begin{minipage}{\textwidth}
+\subsection{Initialisation Stratégique : Création d'un Macro-Projet}
+
+Avant de pouvoir planifier des actions individuelles ou collectives, le responsable
+doit poser le cadre structurel de travail en initialisant un projet global. Ce processus
+suit des étapes opérationnelles précises à travers une interface dédiée :
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{img/scr_new_project.png}
+\caption{Création d'un nouveau projet}
+\end{figure}
+\end{minipage}
+
+\begin{itemize}
+  \item \textbf{1. Saisie des Métadonnées} : L'administrateur spécifie le nom du projet
+  (Project Name), rédigé sous forme de texte descriptif des objectifs, ainsi
+  qu'un encadrement temporel strict défini par une date de début (Start Date)
+  et une date limite (End Date).
+  \item \textbf{2. Validation et Persistance} : Dès la soumission du formulaire, le Back-end
+  traite la requête de manière atomique pour insérer l'enregistrement dans la
+  table \texttt{Project} de la base MySQL, ouvrant ainsi l'accès à la planification
+  des micro-tâches dépendantes.
+\end{itemize}
+
+\subsection{Algorithme de génération en masse des tâches (Bulk Task Generation)}
+
+La plateforme Nexel implémente un mécanisme de planification de masse
+intelligent permettant d'assigner des tâches collectives. Cette fonctionnalité permet
+de définir des tâches de groupe à travers un assistant visuel structuré en trois étapes
+consécutives (Step 1 of 3 à Step 3 of 3) :
+
+\begin{minipage}{\textwidth}
+\begin{itemize}
+  \item \textbf{Étape 1 : Sélection de la Matrice Cible (Membres)} : Depuis son panneau
+  de contrôle, l'administrateur définit le nom de l'équipe (Team Name) et
+  sélectionne simultanément le groupe d'employés cibles via des cases à
+  cocher tactiles.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{img/scr_team_task_step1.png}
+\caption{Nouvelle tâche d'équipe -- Étape 1 sur 3 : Détails de l'équipe}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+\begin{itemize}
+  \item \textbf{Étape 2 : Spécification des Attributs de la Tâche} : L'administrateur rédige
+  l'intitulé de la tâche (Task Title), les consignes spécifiques (Description),
+  l'heure d'exécution (Time), ainsi que la catégorie associée (ex: Réunion).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{img/scr_team_task_step2.png}
+\caption{Nouvelle tâche d'équipe -- Étape 2 sur 3 : Détails de la tâche}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+\begin{itemize}
+  \item \textbf{Étape 3 : Sélection Temporelle Multi-Dates} : L'administrateur interagit
+  avec un calendrier intuitif pour sélectionner une plage de dates spécifiques
+  (qu'elles soient consécutives ou disjointes, comme les 28, 29 et 30 juin
+  2026).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\textwidth]{img/scr_team_task_step3a.png}\hspace{0.5cm}
+\includegraphics[width=0.42\textwidth]{img/scr_team_task_step3b.jpg}
+\caption{Nouvelle tâche d'équipe -- Étape 3 sur 3 : Jours de la tâche}
+\end{figure}
+\end{minipage}
+
+\begin{itemize}
+  \item \textbf{Traitement Algorithmique Interne (Nested Loops)} : Lors du clic sur le
+  bouton de validation finale, l'interface React envoie une requête HTTP
+  POST unique. Côté back-end, le moteur traite cette matrice d'affectation au
+  sein d'une seule transaction via un algorithme basé sur des boucles
+  imbriquées :
+  \begin{itemize}
+    \item \textit{Boucle Externe} : Parcourt la liste des identifiants des utilisateurs
+    sélectionnés (userIds).
+    \item \textit{Boucle Interne} : Parcourt la liste des dates sélectionnées (dates).
+    \item Pour chaque itération, le système instancie et sauvegarde un
+    enregistrement unique possédant son propre statut initial (A\_FAIRE)
+    dans la table \texttt{Task} de la base MySQL.
+  \end{itemize}
+\end{itemize}
+
+\section{Espace de communication unifié et traitement des flux de médias}
+
+\begin{minipage}{\textwidth}
+\subsection{Module de Messagerie Individuelle Privée (One-to-One Chat)}
+
+Pour briser les silos de communication et sécuriser les flux informationnels
+internes, Nexel intègre une interface de communication bidirectionnelle privée et
+directe entre les collaborateurs. Ce sous-module permet d'éviter la dispersion des
+données sensibles vers des plateformes tierces externes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{img/scr_msg_direct.jpg}
+\caption{Messagerie -- Conversations directes}
+\end{figure}
+\end{minipage}
+
+\begin{itemize}
+  \item \textbf{Fonctionnalités Clés} :
+  \begin{itemize}
+    \item \textbf{Échanges Privés} : Permet à deux utilisateurs de s'échanger des
+    messages textuels en temps réel de manière totalement confidentielle.
+    \item \textbf{Accessibilité Directe} : L'interface affiche la liste des utilisateurs
+    actifs, facilitant l'initiation d'une discussion fluide en un seul clic sans
+    intermédiaire.
+    \item \textbf{Persistance des Données} : Chaque message est instantanément
+    stocké dans la base de données avec un horodatage précis
+    (Timestamp), assurant un historique complet et fiable des échanges
+    professionnels.
+  \end{itemize}
+\end{itemize}
+
+\begin{minipage}{\textwidth}
+\subsection{Canaux d'Équipe et Discussions de Projets (Group \& Project Channels)}
+
+En complément des échanges privés, Nexel déploie un système de messagerie
+collective structuré autour des axes stratégiques de l'entreprise. Ce mécanisme
+garantit une centralisation optimale et un suivi contextuel rigoureux des flux de
+travail.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{img/scr_msg_group_create.jpg}
+\caption{Création d'un groupe de discussion}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+\begin{itemize}
+  \item \textbf{Fonctionnalités Clés} :
+  \begin{itemize}
+    \item \textbf{Canaux Dédiés par Projet}.
+    \item \textbf{Alignement Collaboratif} : Tous les employés assignés au projet partagent le
+    même espace visuel, ce qui permet de clarifier les consignes, de partager les mises
+    à jour et de résoudre collectivement les points de blocage.
+    \item \textbf{Fil de Discussion Contextuel} : Cette organisation évite la perte d'informations et
+    sépare strictement les conversations techniques des projets des discussions
+    informelles ou individuelles.
+  \end{itemize}
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{img/scr_msg_group_list.jpg}
+\caption{Liste des groupes de discussion}
+\end{figure}
+\end{minipage}
+
+\subsection{Pipeline de traitement, conversion et chiffrement des fichiers en Base64}
+
+L'échange de documents, de pièces jointes et de médias au sein de l'espace de
+messagerie repose sur un pipeline de traitement et de sérialisation. Lorsqu'un
+utilisateur téléverse un fichier (image, document PDF, etc.), le système front-end,
+via l'API JavaScript FileReader, prend en charge sa conversion immédiate en une
+chaîne de caractères encodée au format Base64 --- \textbf{il s'agit d'un encodage et non
+d'un chiffrement : la donnée reste intégralement lisible par quiconque décode
+la chaîne, sans qu'aucune clé ne soit nécessaire.}
+
+Ce flux textuel standardisé est ensuite encapsulé dans le payload JSON de la
+requête HTTP et transmis au serveur Back-end. Cette approche présente des
+avantages pratiques, avec une contrepartie qu'il convient de mentionner :
+
+\begin{enumerate}
+  \item Elle simplifie le stockage des pièces jointes directement en base de données,
+  sans gestion séparée d'un système de fichiers.
+  \item Elle simplifie la gestion des flux multimédias via les architectures d'APIs
+  REST standard.
+  \item Elle évite l'exécution directe d'un fichier téléversé par le système de fichiers
+  du serveur, un fichier encodé en Base64 n'étant pas interprété comme
+  exécutable par l'OS tant qu'il n'est pas décodé et écrit sur disque --- ce point
+  réduit un risque précis (exécution accidentelle côté serveur) mais ne
+  constitue pas une neutralisation générale des fichiers malveillants : un
+  contenu dangereux encodé reste dangereux une fois redécodé et doit
+  donc être validé (type MIME, taille, antivirus) avant tout usage.
+  \item En contrepartie, l'encodage Base64 augmente la taille des données
+  d'environ 33~\%, et le stockage de fichiers volumineux directement dans
+  les colonnes MySQL dégrade les performances de lecture/écriture à
+  mesure que le volume croît --- ce qui entre en tension avec l'exigence de
+  scalabilité énoncée en 2.3.3. Un stockage objet dédié (système de
+  fichiers, service de stockage d'objets) avec seule la référence enregistrée
+  en base serait l'évolution recommandée pour un passage à l'échelle.
+\end{enumerate}

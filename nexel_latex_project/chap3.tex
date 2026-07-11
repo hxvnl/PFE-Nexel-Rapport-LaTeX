@@ -1,0 +1,298 @@
+% ============================================================
+%  CHAPITRE III
+% ============================================================
+\clearpage
+\chapter{Conception Orientée Objet et Modélisation Structurée (UML)}
+
+\section{Introduction du chapitre}
+
+Ce chapitre marque la transition des exigences fonctionnelles théoriques vers la
+formalisation d'une architecture logicielle rigoureuse. L'architecture retenue
+abandonne définitivement toute approche de stockage local non structuré au sein
+du navigateur comme mécanisme persistant principal, au profit d'une architecture
+découplée et distribuée (Full-Stack). L'objectif est d'assurer une séparation nette
+entre les interfaces de présentation et les couches de traitement métier, contribuant
+à l'intégrité, la disponibilité et la sécurité des données de l'organisation.
+
+\section{Cartographie des flux de données et sécurité des informations en transit}
+
+Pour assurer la confidentialité et l'inviolabilité des données au sein de la plateforme
+Nexel, le cycle de vie des informations suit un parcours transactionnel sécurisé à
+travers quatre étapes majeures :
+
+\begin{enumerate}
+  \item \textbf{Émission de la requête (Client Front-end)} : Toute action initiée par
+  l'utilisateur sur l'interface React (création de projet, assignation, envoi de
+  message) génère un payload structuré. Aucune écriture critique n'est
+  effectuée localement dans le navigateur.
+  \item \textbf{Filtrage et interception (Security Layer)} : La requête HTTP transite via
+  des canaux sécurisés et est interceptée par les filtres de Spring Security. Le
+  jeton de sécurité (JWT Token) présent dans l'en-tête de la requête
+  (Authorization Header) est décodé, validé et vérifié cryptographiquement
+  contre toute altération.
+  \item \textbf{Traitement métier et contrôle RBAC (Back-end)} : Une fois l'identité
+  confirmée, la couche métier du serveur valide les droits d'accès spécifiques
+  au rôle de l'utilisateur (Admin ou Employé). Si le rôle ne possède pas les
+  privilèges requis, la requête est immédiatement avortée au niveau du
+  serveur.
+  \item \textbf{Persistance transactionnelle (Database Layer)} : Après validation, les
+  données sont transmises à l'instance MySQL via la couche d'abstraction
+  JPA, garantissant une écriture définitive, immuable et isolée de toute
+  manipulation frauduleuse côté client.
+\end{enumerate}
+
+\section{Conception technique via le langage de modélisation unifié (UML)}
+
+La modélisation UML du système a été restructurée de manière à refléter
+fidèlement l'implémentation Full-Stack effective, éliminant toute ambiguïté
+conceptuelle :
+
+\begin{minipage}{\textwidth}
+\subsection*{1. Modèle Logique de Données (MLD)}
+
+Dans cette modélisation, chaque entité est structurée avec ses clés primaires (PK), ses clés
+étrangères (FK), ainsi que la spécification des contraintes d'intégrité référentielle.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  entity/.style={draw=nexblue, thick, fill=blue!3, rounded corners=1pt, text width=6.4cm, align=left, font=\scriptsize},
+  etitle/.style={fill=nexblue, text=white, font=\bfseries\small, text width=6.4cm, align=center, rounded corners=1pt},
+  rel/.style={-{Latex[length=2mm]}, thick, nexblue},
+  every node/.style={inner sep=4pt}
+]
+% USER
+\node[etitle] (utitle) at (0,10) {USER};
+\node[entity, below=0pt of utitle] (ubody) {
+  \textbf{PK} \quad user\_id : INT (Auto\_Increment) \\
+  \phantom{PK} \quad name : VARCHAR(100) \\
+  \phantom{PK} \quad email : VARCHAR(150) (Unique) \\
+  \phantom{PK} \quad password : VARCHAR(255) (BCrypt Hashed) \\
+  \phantom{PK} \quad role : VARCHAR(20) [ADMIN, EMPLOYEE]
+};
+
+% PROJECT
+\node[etitle, below=1.6cm of ubody.south] (ptitle) {PROJECT};
+\node[entity, below=0pt of ptitle] (pbody) {
+  \textbf{PK} \quad project\_id : INT (Auto\_Increment) \\
+  \phantom{PK} \quad title : VARCHAR(150) \\
+  \phantom{PK} \quad description : TEXT \\
+  \phantom{PK} \quad status : VARCHAR(30) \\
+  \textbf{FK} \quad creator\_id : INT $\rightarrow$ USER.user\_id
+};
+
+% TASK
+\node[etitle, below=1.6cm of pbody.south] (ttitle) {TASK};
+\node[entity, below=0pt of ttitle] (tbody) {
+  \textbf{PK} \quad task\_id : INT (Auto\_Increment) \\
+  \phantom{PK} \quad title : VARCHAR(150) \\
+  \phantom{PK} \quad due\_date : DATE \\
+  \phantom{PK} \quad status : VARCHAR(20) [A\_FAIRE, EN\_COURS...] \\
+  \textbf{FK} \quad project\_id : INT $\rightarrow$ PROJECT.project\_id \\
+  \textbf{FK} \quad assigned\_to : INT $\rightarrow$ USER.user\_id
+};
+
+% MESSAGE
+\node[etitle, below=1.6cm of tbody.south] (mtitle) {MESSAGE};
+\node[entity, below=0pt of mtitle] (mbody) {
+  \textbf{PK} \quad message\_id : INT (Auto\_Increment) \\
+  \phantom{PK} \quad content\_type : VARCHAR(20) [TEXT, BASE64\_MEDIA] \\
+  \phantom{PK} \quad content : LONGTEXT (Texte ou chaîne Base64) \\
+  \phantom{PK} \quad timestamp : TIMESTAMP \\
+  \textbf{FK} \quad sender\_id : INT $\rightarrow$ USER.user\_id \\
+  \textbf{FK} \quad project\_id (Null si Privé) $\rightarrow$ PROJECT.project\_id \\
+  \textbf{FK} \quad receiver\_id (Null si Canal) $\rightarrow$ USER.user\_id
+};
+
+% Relations
+\draw[rel] (ubody.south) -- node[right, font=\scriptsize, xshift=2pt]{1 \,--\, N (crée / gère)} (ptitle.north);
+\draw[rel] (pbody.south) -- node[right, font=\scriptsize, xshift=2pt]{1 \,--\, N (appartenance)} (ttitle.north);
+\draw[rel] (mtitle.north) -- node[right, font=\scriptsize, xshift=2pt]{N \,--\, 1 (émetteur)} (tbody.south);
+\end{tikzpicture}
+\caption{Modèle Logique de Données (MLD) -- Entités et relations PK/FK}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+\subsection*{3.3.1. Diagramme de Cas d'Utilisation (Use Case Diagram)}
+
+Il formalise la
+séparation stricte du contrôle d'accès basé sur les rôles (RBAC). L'administrateur
+dispose des cas d'utilisation liés à la supervision stratégique, la planification
+globale automatisée, la gestion des comptes et l'accès aux indicateurs de
+performance macro-analytiques. À l'inverse, les cas d'utilisation de l'employé sont
+restreints à la gestion opérationnelle de son espace de travail, la mise à jour des
+états d'avancement des tâches qui lui sont assignées et l'interaction au sein des
+canaux de discussion autorisés.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{img/uml_usecase.png}
+\caption{Diagramme de Cas d'Utilisation -- Système Nexel (RBAC - Horizontal)}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+\subsection*{3.3.2. Diagramme de Séquence (Sequence Diagram)}
+
+Il illustre l'aspect
+chronologique des interactions asynchrones entre les composants du système lors
+d'un appel sécurisé. Il met en évidence le rôle central du serveur en tant que
+barrière de sécurité. Lors de l'accès à une ressource protégée, le diagramme montre
+le flux de validation du token JWT par le gestionnaire d'authentification du
+serveur. En cas de non-conformité ou de tentative d'élévation de privilèges, le
+serveur renvoie immédiatement un code d'erreur HTTP standardisé \textbf{403
+Forbidden} ou \textbf{401 Unauthorized}, démontrant que la sécurité est appliquée
+de manière impérative côté serveur et non côté client.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{img/uml_sequence_top.jpg}\par
+\vspace{2pt}
+\includegraphics[width=0.95\textwidth]{img/uml_sequence_bottom.jpg}
+\caption{Diagramme de Séquence : Requête HTTP Sécurisée (Filtre JWT \& RBAC)}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+\subsection*{3.3.3. Diagramme de Classes (Class Diagram)}
+
+Ce diagramme représente la
+structure statique et le modèle de données relationnel du système. Il intègre les
+entités métiers réelles implémentées, notamment la classe User (contenant les
+identifiants uniques et les attributs de rôles), la classe Project (définissant les
+métadonnées et jalons des projets), la classe Task (représentant les unités de
+travail) et la classe Message (gérant les flux de communication). Les relations de
+type One-to-Many et Many-to-Many modélisées traduisent fidèlement
+l'architecture relationnelle de la base de données MySQL.
+
+\paragraph{Vue A : Entités du Domaine (Domain Entities Diagram)}
+Cette vue se concentre exclusivement sur la structure des données, les attributs et les associations
+entre les entités métiers, indépendamment de toute logique technique ou d'accès aux données.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cls/.style={draw=nexblue, thick, fill=blue!3, rounded corners=1pt, text width=4.6cm, align=left, font=\scriptsize},
+  ctitle/.style={fill=nexblue, text=white, font=\bfseries\small, text width=4.6cm, align=center, rounded corners=1pt},
+  rel/.style={-{Triangle[open]}, thick, nexblue},
+  every node/.style={inner sep=4pt}
+]
+\node[ctitle] (Utitle) at (0,8) {User};
+\node[cls, below=0pt of Utitle] (Ubody) {
+  -- id: Long \\ -- name: String \\ -- email: String \\ -- password: String \\ -- role: Role
+};
+
+\node[ctitle, below=1.4cm of Ubody.south] (Ptitle) {Project};
+\node[cls, below=0pt of Ptitle] (Pbody) {
+  -- id: Long \\ -- title: String \\ -- description: String \\ -- status: ProjectStatus \\ -- creator: User
+};
+
+\node[ctitle, below=1.4cm of Pbody.south, xshift=-2.9cm] (Ttitle) {Task};
+\node[cls, below=0pt of Ttitle] (Tbody) {
+  -- id: Long \\ -- title: String \\ -- dueDate: LocalDate \\ -- status: TaskStatus \\ -- assignedTo: User
+};
+
+\node[ctitle, below=1.4cm of Pbody.south, xshift=2.9cm] (Mtitle) {Message};
+\node[cls, below=0pt of Mtitle] (Mbody) {
+  -- id: Long \\ -- content: String (Base64) \\ -- timestamp: LocalDateTime \\ -- sender: User \\ -- project: Project
+};
+
+\draw[rel] (Ubody.south) -- node[right, font=\scriptsize, xshift=2pt]{1 \,--\, 0..* (crée)} (Ptitle.north);
+\draw[rel] (Pbody.south) -| node[pos=0.25, above, font=\scriptsize]{1 \,--\, 0..* (contient)} (Ttitle.north);
+\draw[rel] (Pbody.south) -| (Mtitle.north);
+\end{tikzpicture}
+\caption{Vue A -- Entités du Domaine (Domain Entities Diagram)}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+\paragraph{Vue B : Architecture Logicielle N-Tier (Layer Architecture Diagram)}
+Ce schéma illustre le flux d'exécution et le patron de conception (Design Pattern) implémenté
+sous Spring Boot, mettant en évidence le découpage rigoureux entre la couche de présentation, la
+couche de logique métier et la couche d'accès aux données.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  layer/.style={draw=nexblue, thick, fill=blue!3, rounded corners=2pt, text width=7.2cm, align=left, font=\scriptsize},
+  ltitle/.style={fill=nexblue, text=white, font=\bfseries\small, text width=7.2cm, align=center, rounded corners=2pt},
+  ext/.style={draw=nexblue2, thick, dashed, fill=orange!12, rounded corners=2pt, text width=7.2cm, align=center, font=\bfseries\small},
+  rel/.style={-{Latex[length=2.5mm]}, thick, nexblue},
+  every node/.style={inner sep=5pt}
+]
+\node[ext] (front) at (0,11) {Application Frontend React};
+
+\node[ltitle, below=1.1cm of front.south] (ctitle) {TaskController (Couche Contrôleur)};
+\node[layer, below=0pt of ctitle] (cbody) {
+  + getAllTasks(): ResponseEntity \\
+  + createBulkTasks(dto): ResponseEntity
+};
+
+\node[ltitle, below=1.1cm of cbody.south] (stitle) {TaskService (Couche Métier)};
+\node[layer, below=0pt of stitle] (sbody) {
+  -- taskRepository: TaskRepository \\
+  -- userRepository: UserRepository \\
+  + generateBulkTasks(userIds, dates)
+};
+
+\node[ltitle, below=1.1cm of sbody.south] (rtitle) {TaskRepository (Couche Données)};
+\node[layer, below=0pt of rtitle] (rbody) {
+  \textlangle\textlangle interface\textrangle\textrangle \\
+  JpaRepository\textless Task, Long\textgreater
+};
+
+\node[ext, below=1.1cm of rbody.south] (entity) {Entité : Task};
+
+\draw[rel] (front.south) -- node[right, font=\scriptsize, xshift=2pt]{HTTP Requests / JSON} (ctitle.north);
+\draw[rel] (cbody.south) -- node[right, font=\scriptsize, xshift=2pt]{1 (Invoque)} (stitle.north);
+\draw[rel] (sbody.south) -- node[right, font=\scriptsize, xshift=2pt]{1 (Utilise)} (rtitle.north);
+\draw[rel] (rbody.south) -- node[right, font=\scriptsize, xshift=2pt]{Persiste / Manipule} (entity.north);
+\end{tikzpicture}
+\caption{Vue B -- Architecture Logicielle N-Tier (Layer Architecture Diagram)}
+\end{figure}
+\end{minipage}
+
+\section{Concept de design UI/UX : Architecture basée sur les composants isolés}
+
+L'interface utilisateur de la plateforme Nexel repose sur une approche de
+conception modulaire et atomique, caractéristique essentielle des architectures
+Web modernes. Au lieu de concevoir des pages statiques et monolithiques, chaque
+élément visuel et interactif du système est pensé, développé et encapsulé comme
+un composant autonome, réutilisable et strictement isolé.
+
+Cette structuration d'ingénierie logicielle et de design apporte des avantages
+majeurs :
+
+\begin{itemize}
+  \item \textbf{Isolation et autonomie des éléments} : Chaque bloc de l'application (qu'il
+  s'agisse des cartes de tâches, des graphiques de performance analytiques ou
+  des fenêtres de chat en temps réel) dispose de sa propre logique interne et de
+  ses propres styles. Cette séparation stricte des responsabilités évite tout effet
+  de bord indésirable lors des modifications de l'interface.
+  \item \textbf{Réutilisabilité du code (Reusability)} : Un composant développé une seule
+  fois peut être instancié à multiples reprises dans différentes sections de la
+  plateforme. Cela rationalise considérablement le volume global de la base de
+  code, optimise la mémoire et accélère le cycle de développement.
+  \item \textbf{Cohérence visuelle stricte (Visual Consistency)} : En centralisant les
+  propriétés des composants graphiques, l'application garantit le respect d'une
+  charte graphique unifiée et d'une expérience utilisateur (UX) homogène à
+  travers l'ensemble des modules du système. Toute mise à jour visuelle
+  (couleurs, typographies) se répercute instantanément de manière globale.
+  \item \textbf{Fluidité et réactivité optimale} : Grâce à cette modularité, les interactions
+  de l'utilisateur (comme l'envoi d'un message ou le changement d'état d'une
+  tâche) déclenchent uniquement le rendu du composant concerné. Ce
+  mécanisme élimine définitivement les rechargements complets de pages,
+  offrant une navigation instantanée, asynchrone et hautement dynamique.
+\end{itemize}
+
+\section*{Conclusion du chapitre}
+
+La modélisation UML présentée dans ce chapitre --- diagrammes de cas
+d'utilisation, de séquence et de classes, ainsi que le modèle logique de données ---
+a permis de formaliser fidèlement l'architecture Full-Stack retenue et de
+clarifier la répartition des responsabilités entre les couches Contrôleur, Service
+et Répository. Cette conception rigoureuse, couplée à une approche UI/UX
+modulaire, constitue le plan directeur sur lequel s'appuie le chapitre suivant pour
+présenter l'environnement technologique concret et l'architecture logicielle
+effectivement mise en œuvre.

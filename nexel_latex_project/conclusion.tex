@@ -1,0 +1,100 @@
+% ============================================================
+%  CONCLUSION GÉNÉRALE ET PERSPECTIVES
+% ============================================================
+\clearpage
+\chapter*{Conclusion Générale et Perspectives}
+\addcontentsline{toc}{chapter}{Conclusion Générale et Perspectives}
+
+\section*{Synthèse des résultats et enseignements académiques et professionnels}
+
+La réalisation de la plateforme de gestion et de planification "Nexel" marque
+l'aboutissement d'un travail d'ingénierie logicielle complet, aligné sur les standards
+du cursus MIAGE. Ce projet a permis de répondre concrètement à une
+problématique managériale complexe en substituant un système initial fragmenté
+par une architecture Full-Stack moderne et découplée.
+
+Sur le plan technique, l'implémentation conjointe de React et de Spring Boot,
+complétée par Spring Security et des jetons JWT, illustre qu'une gestion
+d'entreprise performante repose sur la séparation rigoureuse des couches
+applicatives et la persistance centralisée des données dans un système relationnel
+tel que MySQL.
+
+Au-delà des compétences techniques en développement web, ce projet a été mené
+selon un cycle de vie du génie logiciel (SDLC) structuré, conduit de manière
+itérative --- chaque module ayant fait l'objet de plusieurs cycles de relecture et de
+correction avant intégration, notamment pour aligner l'architecture décrite avec
+l'implémentation réelle. Cette démarche a permis de lier la rigueur scientifique
+académique aux réalités opérationnelles du monde professionnel.
+
+\section*{Perspectives d'évolution : Intégration de l'IA et notifications push natives}
+
+Bien que la plateforme Nexel soit pleinement opérationnelle et sécurisée, plusieurs
+axes d'évolution scientifique et technique sont envisagés pour maximiser son
+impact technologique :
+
+\begin{itemize}
+  \item \textbf{Intégration d'un moteur d'Intelligence Artificielle (IA)} :
+  L'implémentation de modèles prédictifs permettrait d'analyser l'historique
+  d'avancement des tâches afin de détecter automatiquement les risques de
+  retard sur les projets et de proposer des réallocations dynamiques de
+  ressources.
+  \item \textbf{Système de Notifications Push Natives} : L'intégration de protocoles de
+  communication bidirectionnels en temps réel (tels que les WebSockets)
+  viendrait enrichir l'expérience utilisateur en alertant instantanément les
+  agents de toute modification critique de leur planning, même lorsque
+  l'application est en arrière-plan.
+  \item \textbf{Extension Mobile Multiplateforme} : L'adaptation des modules de
+  messagerie et de l'espace de travail des employés sous forme d'application
+  mobile native (Native Mobile App) permettrait d'accroître la flexibilité et la
+  réactivité des équipes sur le terrain.
+\end{itemize}
+
+\section*{Environnement de Test Local Multi-Appareils (Mobile Testing)}
+
+La phase de validation du système ne s'est pas limitée aux tests conventionnels sur
+les écrans d'ordinateurs de bureau. La plateforme Nexel a été soumise à un
+protocole d'expérimentation rigoureux afin de garantir l'ergonomie, la fluidité et la
+réactivité (Responsiveness) de ses interfaces graphiques sur les terminaux mobiles
+et tablettes.
+
+Pour mener à bien cette évaluation technique sans recourir à un déploiement cloud
+prématuré lors de la phase de développement, une architecture de test local
+dynamique a été mise en place selon la méthodologie suivante :
+
+\begin{enumerate}
+  \item \textbf{Identification de l'adresse réseau (IP Address) et interconnexion unifiée} :
+  Pour établir une liaison directe, l'identifiant numérique unique (adresse
+  IPv4) de l'ordinateur faisant office de serveur local a été extrait directement
+  depuis les configurations du système d'exploitation via l'invite de commande
+  (en exécutant la commande \texttt{ipconfig} ou \texttt{ifconfig}), révélant une
+  adresse privée de type \texttt{192.168.x.x}. Initialement, le poste de
+  développement (faisant office de serveur ou Host) et le smartphone de test
+  (agissant en tant que Client) ont été interconnectés de manière synchrone sur
+  le même point d'accès réseau local sans fil (Wi-Fi).
+  \item \textbf{Ouverture du serveur et exposition de l'hôte (Host Exposure)} : Le script
+  d'exécution de l'outil d'assemblage Vite a été configuré pour lever l'isolation
+  de la boucle locale (localhost) en injectant l'argument technique
+  d'hébergement étendu :
+\begin{lstlisting}[style=plaintext]
+npm run dev -- --host
+\end{lstlisting}
+  Cette commande permet de lier directement le serveur de développement à
+  l'adresse IP privée attribuée à la machine au sein du réseau local (par
+  exemple : \texttt{http://192.168.1.15:5173/}), ouvrant ainsi un canal
+  d'accès direct pour les terminaux externes autorisés.
+  \item \textbf{Extension des tests via des réseaux Wi-Fi distincts (Network Tunneling)} :
+  Afin de pousser la validation au-delà des limites du routeur local et de tester
+  le comportement du système sur des réseaux Wi-Fi différents ou via des
+  données cellulaires (4G/5G), une application intermédiaire de tunneling
+  (telle que ngrok ou des outils de Local Tunneling) a été intégrée. Cet outil
+  intercepte l'adresse IP interne et le port de la machine pour générer une URL
+  globale sécurisée (HTTPS) accessible sur l'Internet public. Grâce à ce lien
+  stable, les smartphones connectés à d'autres réseaux ont pu interagir avec
+  l'application comme si elle était hébergée sur un vrai serveur de production.
+\end{enumerate}
+
+\textbf{Validation tactile et évaluation de performance mobile} : Cette approche
+d'ingénierie a permis de tester en conditions réelles, depuis un navigateur mobile
+authentique, la fluidité du Responsive Design. Elle a également servi à valider la
+manipulation tactile du calendrier interactif dédié à la planification des tâches, ainsi
+que la réactivité du module de messagerie instantanée lors du flux de données.

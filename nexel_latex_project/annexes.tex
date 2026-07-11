@@ -1,0 +1,113 @@
+% ============================================================
+%  ANNEXES TECHNIQUES
+% ============================================================
+\clearpage
+\chapter*{Annexes Techniques}
+\addcontentsline{toc}{chapter}{Annexes Techniques}
+
+\section*{Annexe A : Matrice Exhaustive des Scénarios de Test (QA Matrix)}
+
+\begin{itemize}
+  \item \textbf{Contenu et Objectif} : Ce document présente le tableau récapitulatif
+  complet, exhaustif et détaillé qui documente l'intégralité des tests
+  fonctionnels, applicatifs, de charge et sécuritaires exécutés sur la plateforme
+  Nexel. Il sert de livrable et de preuve technique indispensable pour valider la
+  conformité rigoureuse du système face aux exigences fonctionnelles et non-
+  fonctionnelles du cahier des charges.
+  \item \textbf{Structure de la Matrice} : Pour chaque scénario de test réalisé (qu'il soit
+  nominal ou négatif), les composants métriques suivants sont spécifiés de
+  manière systématique :
+  \begin{enumerate}
+    \item \textbf{Identifiant du Test (ID)} : Un code unique normalisé pour assurer la
+    traçabilité de l'opération (ex: TEST\_AUTH\_01, TEST\_PLAN\_08).
+    \item \textbf{Scénario de Test} : L'objectif ciblé et le périmètre applicatif précis de
+    la manipulation (ex: Incohérence temporelle lors de la planification
+    de masse).
+    \item \textbf{Action et Intrants (Inputs)} : Les manipulations physiques, les
+    variables, les payloads JSON ou les fichiers binaires injectés dans le
+    système lors de l'exécution.
+    \item \textbf{Résultat Attendu} : La réaction logique, théorique et sécuritaire
+    programmée dans le système selon les spécifications techniques (ex:
+    Interception par AuthTokenFilter et renvoi d'un code HTTP
+    401).
+    \item \textbf{Résultat Obtenu} : La réponse physique réelle et le comportement
+    constaté sur l'interface (Frontend) ou dans les logs du serveur
+    (Backend) lors du test.
+    \item \textbf{Statut (Verdict)} : L'indicateur final de conformité, marqué par les
+    mentions académiques PASS (Succès et validation conforme) ou
+    FAIL (Expected) (Échec provoqué et géré avec succès par
+    l'application pour les tests négatifs).
+  \end{enumerate}
+\end{itemize}
+
+\section*{Annexe B : Spécifications de l'Environnement de Validation Mobile (Multi-Appareils)}
+
+\begin{itemize}
+  \item \textbf{Contenu et Objectif} : Cette section documente l'infrastructure réseau et
+  logicielle locale mise en place pour valider l'ergonomie tactile et la réactivité
+  (Responsiveness) des interfaces graphiques de Nexel sur les terminaux
+  mobiles et tablettes sans déploiement cloud prématuré.
+  \item \textbf{Composants du Protocole} :
+  \begin{enumerate}
+    \item \textbf{Exposition de l'Hôte (Host Exposure)} : Configuration de l'outil
+    d'assemblage Vite via l'argument \texttt{--host} pour lier le serveur de
+    développement à l'adresse IP privée de la machine (ex:
+    \texttt{192.168.x.x}).
+    \item \textbf{Tunneling Réseau (Network Tunneling)} : Intégration de l'utilitaire
+    ngrok pour encapsuler les requêtes HTTP locales dans un tunnel
+    sécurisé HTTPS public, permettant la simulation de tests fonctionnels
+    à travers des réseaux Wi-Fi distincts ou des connexions de données
+    cellulaires (4G/5G).
+  \end{enumerate}
+\end{itemize}
+
+\clearpage
+\section*{Annexe C : Mon Identité Numérique (Moi Numérique)}
+
+Au-delà de la réalisation technique du projet Nexel, cette annexe rassemble les
+éléments attestant d'une présence professionnelle active en dehors du cadre
+universitaire : profils professionnels, dépôts de code, formations complémentaires
+en autoformation et participation à des événements techniques.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|X|}
+\hline
+\rowcolor{tableheader}
+\textbf{Élément} & \textbf{Lien / Référence} \\
+\hline
+\textbf{LinkedIn} &
+\url{https://www.linkedin.com/in/VOTRE-PROFIL} \\
+\hline
+\textbf{GitHub} &
+\url{https://github.com/VOTRE-COMPTE} \\
+\hline
+\textbf{Portfolio personnel} &
+\url{https://VOTRE-COMPTE.github.io/portfolio} \\
+\hline
+\textbf{Code source du rapport (\LaTeX)} &
+\url{https://github.com/VOTRE-COMPTE/PFE-Nexel-Rapport-LaTeX} \\
+\hline
+\textbf{Dépôt du projet Nexel} &
+\url{https://github.com/VOTRE-COMPTE/nexel} \\
+\hline
+\textbf{Certificats MOOC} &
+\begin{minipage}[t]{\linewidth}\raggedright
+-- [Nom du certificat], [Plateforme -- Coursera / Udemy / FUN-Mooc / Udacity], [Lien] \\
+-- [Nom du certificat], [Plateforme], [Lien]
+\end{minipage} \\
+\hline
+\textbf{Hackathons / Open-Source} &
+\begin{minipage}[t]{\linewidth}\raggedright
+-- [Nom du hackathon ou de l'événement], [Rôle / Résultat] \\
+-- [Contribution Open-Source], [Dépôt / Lien]
+\end{minipage} \\
+\hline
+\end{tabularx}
+\caption{Références professionnelles et présence numérique}
+\end{table}
+
+\textit{Note : les champs ci-dessus sont à compléter par l'auteure avec ses liens et
+références réels avant l'impression finale ou la soutenance.}

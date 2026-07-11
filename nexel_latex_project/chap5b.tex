@@ -1,0 +1,78 @@
+\section{Stratégie d'assurance qualité et matrice des scénarios de test (QA Matrix)}
+
+La phase de validation fonctionnelle et sécuritaire du système Nexel s'est articulée
+autour d'un protocole d'assurance qualité strict. Des scénarios de test exhaustifs ont
+été élaborés et exécutés afin de confronter le comportement réel de l'application
+Full-Stack aux exigences techniques et académiques initiales, validant ainsi la
+robustesse du code face aux tentatives de contournement.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.0cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\centering\arraybackslash}p{1.1cm}|}
+\hline
+\rowcolor{tableheader}
+\textbf{ID} & \textbf{Scénario de Test} & \textbf{Action et Intrants (Inputs)} & \textbf{Résultat Attendu} & \textbf{Résultat Obtenu} & \textbf{Statut} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor{tableheader}
+\textbf{ID} & \textbf{Scénario de Test} & \textbf{Action et Intrants (Inputs)} & \textbf{Résultat Attendu} & \textbf{Résultat Obtenu} & \textbf{Statut} \\
+\hline
+\endhead
+
+TC01 & Authentification et accès sécurisé &
+Saisie d'un e-mail et d'un mot de passe valides enregistrés en base. &
+Génération du token JWT, stockage de session et redirection vers le tableau de bord. &
+Conforme au comportement attendu. & Pass \\
+\hline
+
+TC02 & Rejet des accès non authentifiés &
+Tentative de connexion avec des identifiants erronés ou invalides. &
+Rejet de la demande par le serveur et affichage d'un message d'erreur explicite. &
+Conforme, accès strictement refusé. & Pass \\
+\hline
+
+TC03 & Tentative d'injection de scripts malveillants (Faille XSS) &
+Action : Créer un projet avec des balises de script.\newline
+Inputs : \texttt{title: <script>alert('hack')</script>} &
+Traitement du texte en tant que chaîne brute (String) par JPA/Spring Boot, neutralisation et interdiction d'exécution du code. &
+Le texte a été persisté sous forme de chaîne brute ; les caractères spéciaux ont été nettoyés et aucun script ne s'est exécuté dans le navigateur. & FAIL \\
+\hline
+
+TC04 & Vérification de l'étanchéité RBAC &
+Tentative d'un compte Employé d'accéder directement à l'URL \texttt{/admin-dashboard}. &
+Interception par le filtre Spring Security et renvoi d'un code de blocage 403 Forbidden. &
+Conforme, l'accès frauduleux est neutralisé par le serveur. & Pass \\
+\hline
+
+TC05 & Orchestration de Workflow (Planification) &
+Sélection de plusieurs employés et dates, puis exécution de la planification. &
+Activation de l'algorithme back-end et insertion simultanée des tâches dans MySQL. &
+Conforme, génération globale effectuée en quelques millisecondes. & Pass \\
+\hline
+
+TC06 & Tentative de connexion infructueuse (Sécurité) &
+Action : Soumettre le formulaire de connexion.\newline
+Inputs : \texttt{email: fake@nexel.com, password: 123456} &
+Rejet de la requête, non-génération du jeton JWT, renvoi du code d'erreur 401 Unauthorized et affichage d'une alerte visuelle. &
+Rejet immédiat par le serveur et apparition d'une notification rouge sur l'interface : "Nom d'utilisateur ou mot de passe incorrect". & FAIL \\
+\hline
+
+TC07 & Intégrité des données utilisateur &
+Tentative d'un utilisateur de modifier le profil d'un tiers via altération d'identifiant. &
+Validation de l'identité du token par le serveur et rejet immédiat de la transaction non autorisée. &
+Conforme, la tentative d'altération est \textarabic{مرفوضة}. & Pass \\
+\hline
+
+\caption{Matrice des scénarios de test (QA Matrix)}
+\end{longtable}
+
+\section*{Conclusion du chapitre}
+
+Ce chapitre a présenté la réalisation concrète de la plateforme Nexel : les
+interfaces d'authentification, de tableau de bord et d'espace de travail, le module
+de planification de masse par algorithme de boucles imbriquées, ainsi que
+l'espace de communication unifié avec son pipeline de traitement Base64. La
+matrice de tests exécutée --- couvrant l'authentification, le RBAC, la résistance
+aux injections XSS et l'intégrité des données --- confirme la robustesse
+opérationnelle et sécuritaire du système face aux exigences fixées dans les
+chapitres précédents. Ces résultats ouvrent la voie à la synthèse générale et aux
+perspectives d'évolution présentées dans la conclusion du rapport.

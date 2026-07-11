@@ -1,0 +1,248 @@
+% ============================================================
+%  CHAPITRE IV
+% ============================================================
+\clearpage
+\chapter{Environnement Technologique et Architecture Logicielle}
+
+\section{Introduction du chapitre}
+
+Ce chapitre présente l'écosystème technologique et les outils logiciels
+rigoureusement sélectionnés pour transposer la modélisation théorique et l'analyse
+structurelle de la plateforme Nexel en une application concrète, sécurisée et
+opérationnelle. Le choix de ces technologies n'est pas fortuit ; il répond
+directement aux standards industriels et académiques modernes, qui exigent une
+haute efficacité, une stabilité des performances, des niveaux de sécurité avancés,
+ainsi qu'une capacité intrinsèque à supporter des charges de travail opérationnelles
+croissantes.
+
+L'architecture logicielle du système repose sur un modèle d'ingénierie moderne
+basé sur une séparation stricte et précise entre l'interface utilisateur (Client-Side) et
+l'infrastructure du serveur (Server-Side). Ce découplage, connu sous le nom
+d'architecture Client-Serveur, permet de concevoir des interfaces interactives et
+dynamiques selon le concept d'Application Web à Page Unique (Single Page
+Application - SPA), soutenues par un back-end robuste qui garantit un traitement
+efficace des données et leur persistance sécurisée au sein d'un système de gestion
+de bases de données relationnelles rigoureux.
+
+\section{Architecture Frontend : L'écosystème React, Vite et la synchronisation des états}
+
+\begin{minipage}{\textwidth}
+L'interface utilisateur de la plateforme Nexel a été développée en s'appuyant sur la
+bibliothèque React (développée par Meta), optimisée et propulsée par l'outil
+d'assemblage de nouvelle génération Vite.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{img/logo_vite_react_js.jpg}
+\end{figure}
+\end{minipage}
+
+Cette intégration technique permet d'atteindre des performances exceptionnelles
+dans la gestion et le rendu des interfaces, se manifestant à travers les aspects
+fondamentaux suivants :
+
+\begin{itemize}
+  \item \textbf{Technologie du DOM Virtuel (Virtual DOM)} : React permet de mettre à
+  jour uniquement les éléments de l'écran dont les données ont changé, sans
+  avoir à recharger toute la page. Cela offre à l'utilisateur une expérience de
+  navigation fluide, instantanée et rapide, similaire à celle d'une application de
+  bureau (Desktop App).
+  \item \textbf{Environnement de développement agile (Vite)} : Les outils d'assemblage
+  traditionnels ont été remplacés par Vite pour bénéficier du rechargement de
+  module à chaud (Hot Module Replacement - HMR) et de l'utilisation native
+  des modules JavaScript modernes (ES Modules), accélérant ainsi
+  considérablement le temps de build et d'exécution du projet.
+  \item \textbf{Gestion des états et synchronisation (State Management)} : L'état global
+  de l'application est orchestré via un contexte unifié (Language Context / App
+  Context), garantissant un flux de données unidirectionnel et centralisé entre
+  les différents composants et évitant la dispersion ou la perte des données lors
+  de la navigation.
+  \item \textbf{Politique de stockage du jeton de session (localStorage)} : Le système
+  limite l'utilisation du stockage local du navigateur à un seul point précis : la
+  conservation du jeton de sécurité (JWT) afin d'assurer la continuité de la
+  session et d'éviter la déconnexion automatique de l'utilisateur lors du
+  rafraîchissement de la page. Conformément aux normes de sécurité, aucun
+  stockage de données opérationnelles, financières ou administratives
+  sensibles n'est autorisé dans le navigateur. Il faut noter que le localStorage
+  reste, par nature, accessible à tout script exécuté dans la page
+  (exposition aux attaques XSS) ; un jeton qui y est stocké peut donc être
+  lu par du code malveillant injecté. Une évolution recommandée
+  consisterait à migrer vers un cookie de type HttpOnly/SameSite, non
+  accessible en JavaScript, pour réduire cette surface d'attaque.
+\end{itemize}
+
+\section{Architecture Backend : La robustesse de Spring Boot et la sécurité de Spring Security}
+
+\begin{minipage}{\textwidth}
+L'infrastructure du serveur (Backend) a été bâtie sur le framework Spring Boot
+basé sur le langage Java. Ce choix représente le standard de l'industrie pour le
+développement d'applications d'envergure grâce à sa robustesse, sa modularité et sa
+haute extensibilité horizontale et verticale.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\textwidth]{img/logo_java_spring.jpg}\hspace{1cm}
+\includegraphics[width=0.42\textwidth]{img/logo_spring_security.jpg}
+\end{figure}
+\end{minipage}
+
+L'architecture sécuritaire et opérationnelle du serveur se divise en quatre niveaux
+principaux :
+
+\begin{itemize}
+  \item \textbf{A) Développement et exposition des API RESTful} : Le serveur fait office
+  de plateforme de services fournissant un ensemble complet de points d'accès
+  (Endpoints) finement programmés et entièrement sécurisés. Ces interfaces
+  applicatives sont conçues pour recevoir les requêtes asynchrones
+  (Asynchronous HTTP Requests) émises par le frontend React via le
+  protocole HTTP, les échanges s'effectuant exclusivement au format structuré
+  JSON.
+  \item \textbf{B) Architecture de sécurité périphérique (Spring Security + JWT)} : Le
+  système applique un environnement de protection strict basé sur une
+  authentification sans état (Stateless Authentication) via le framework Spring
+  Security. Dès que l'utilisateur valide ses identifiants, le serveur ne crée pas
+  de session traditionnelle (qui consommerait inutilement la mémoire du
+  serveur), mais génère immédiatement un jeton de sécurité numérique chiffré
+  (JSON Web Token - JWT). Ce jeton est signé numériquement à l'aide de
+  l'algorithme de chiffrement standard HMAC-SHA256 avec une clé secrète
+  complexe (Secret Key) conservée dans l'environnement interne du serveur.
+  Ce jeton est assorti d'une durée de validité limitée afin de réduire les risques
+  d'interception ou de vol de session.
+  \item \textbf{C) Filtre d'inspection centralisé et isolation des risques (AuthTokenFilter)} :
+  Chaque requête HTTP émanant du navigateur de
+  l'utilisateur et dirigée vers le serveur passe par une série de filtres de sécurité
+  stricts (Security Filters Pipeline). Le filtre d'inspection centralisé intercepte
+  la requête, extrait le JWT de l'en-tête de la requête (Authorization Header),
+  puis le déchiffre pour vérifier son intégrité numérique et s'assurer qu'il n'a
+  pas été altéré. Sur la base de cette vérification, l'identité et les privilèges de
+  l'utilisateur sont extraits pour lui accorder l'autorisation d'accès. Seules les
+  routes d'authentification (Login) et de création de compte (Sign Up) sont
+  exemptées de cette vérification pour permettre l'accès initial au système.
+  \item \textbf{D) Hachage irréversible des données sensibles (BCrypt Hashing)} : Afin
+  de protéger la confidentialité absolue des comptes, les mots de passe ne sont
+  jamais stockés en texte clair dans le système. À la place, ils subissent un
+  hachage numérique puissant à l'aide de l'algorithme BCrypt avant d'être
+  inscrits dans la base de données. Cet algorithme intègre l'ajout d'une valeur
+  aléatoire (Salt) qui bloque les attaques basées sur des tables de hachage
+  précalculées (Rainbow Tables), rendant mathématiquement et pratiquement
+  impossible le déchiffrement ou la lecture du mot de passe, même en cas
+  d'accès direct aux tables de stockage.
+\end{itemize}
+
+\section{Persistance et stockage des données : Modélisation relationnelle avec MySQL et Spring Data JPA}
+
+\begin{minipage}{\textwidth}
+La mission de conservation et de persistance des données à long terme a été
+confiée au système de gestion de bases de données relationnelles MySQL.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.4\textwidth]{img/logo_mysql.jpg}\hspace{1cm}
+\includegraphics[width=0.35\textwidth]{img/logo_jpa_hibernate.jpg}
+\end{figure}
+\end{minipage}
+
+L'organisation, la cohérence et l'intégrité des données sont garanties par
+l'infrastructure suivante :
+
+\begin{itemize}
+  \item \textbf{Couche d'abstraction et mapping ORM (Spring Data JPA)} : La liaison et
+  les interactions entre le serveur Spring Boot et la base de données MySQL
+  sont orchestrées via la technologie Spring Data JPA et Hibernate. Cette
+  couche isole la logique métier des requêtes SQL brutes en convertissant les
+  tables relationnelles en objets logiciels (Entities), ce qui améliore la qualité
+  du code et facilite grandement sa maintenance.
+  \item \textbf{Protection contre les failles d'injection SQL} : La technologie JPA protège
+  automatiquement le système contre l'une des vulnérabilités de base de
+  données les plus critiques, et ce, grâce à l'utilisation systématique de
+  requêtes paramétrées (Parameterized Queries). Les données introduites par
+  l'utilisateur sont ainsi strictement séparées du code de la requête, empêchant
+  l'exécution de tout code malveillant injecté.
+  \item \textbf{Système de contrôle d'accès basé sur les rôles (RBAC)} : La plateforme
+  impose un contrôle strict au niveau du serveur pour chaque transaction
+  opérationnelle. Si un utilisateur modifie son rôle localement dans le
+  navigateur via les outils de développement (DevTools) pour usurper un
+  compte administrateur, cette modification reste purement visuelle sur le
+  frontend : dès que l'interface envoie sa première requête vers un point
+  d'accès protégé du backend, le filtre de sécurité intercepte et rejette
+  l'opération, le serveur s'appuyant exclusivement sur les données signées du
+  Token conformes aux informations stockées en base MySQL.
+\end{itemize}
+
+\section{Outils de contrôle de version et gestion des dépendances : L'écosystème Git/GitHub et Node.js (NPM)}
+
+\begin{minipage}{\textwidth}
+La conception et le développement d'un système d'information intégré tel que
+Nexel exigent un environnement de travail rigoureux. Celui-ci doit garantir
+l'intégrité du code source, prévenir les conflits lors des modifications et offrir une
+gestion fluide ainsi qu'une mise à jour logicielle flexible des bibliothèques
+externes. Pour répondre à ces exigences, l'ingénierie logicielle du projet repose sur
+deux piliers technologiques fondamentaux :
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\textwidth]{img/logo_git_github.jpg}\hspace{1cm}
+\includegraphics[width=0.42\textwidth]{img/logo_node_npm.jpg}
+\end{figure}
+\end{minipage}
+
+\subsection*{1. Le système de contrôle de version (Git \& GitHub)}
+
+La gestion, le suivi et la traçabilité de toutes les phases de développement du projet
+ont été orchestrés à l'aide de Git, un système de contrôle de version décentralisé,
+soutenu par la plateforme cloud GitHub servant de dépôt centralisé (Repository).
+L'importance de cet écosystème se manifeste à travers les aspects suivants :
+
+\begin{itemize}
+  \item \textbf{Historisation et traçabilité des modifications} : Chaque modification
+  apportée aux fichiers du code source est enregistrée sous forme de clichés
+  temporels précis (Commits). Cela facilite grandement la détection des
+  anomalies, l'identification de leurs causes et la comparaison minutieuse des
+  versions du code.
+  \item \textbf{Stratégie de branchement (Branching Strategy)} : Afin de maintenir la
+  stabilité de l'application, le développement des nouvelles fonctionnalités et
+  la correction des bugs ont été isolés dans des branches indépendantes
+  (Feature Branches). Celles-ci ne sont fusionnées avec la branche principale
+  (Main) qu'après validation, protégeant ainsi l'environnement de production
+  contre toute interruption soudaine.
+  \item \textbf{Résilience et retour arrière (Rollback)} : En cas d'anomalie imprévue lors
+  de l'intégration des fonctionnalités, le système offre un mécanisme sécurisé
+  permettant de restaurer le projet à un état antérieur stable, réduisant
+  considérablement les risques techniques durant le cycle de développement.
+\end{itemize}
+
+\subsection*{2. L'écosystème de gestion des paquets et dépendances (Node.js \& NPM)}
+
+Pour la partie interface utilisateur (Frontend), développée avec la bibliothèque
+React et optimisée par l'outil d'assemblage Vite, l'environnement d'exécution
+Node.js ainsi que son gestionnaire de paquets NPM (Node Package Manager) ont
+été indispensables. Ce bloc technologique assure les fonctions clés suivantes :
+
+\begin{itemize}
+  \item \textbf{Installation et mise à jour des modules} : NPM automatise la récupération
+  et l'installation des bibliothèques vitales du projet (telles que le framework
+  CSS Tailwind, le module de routage React Router, ou encore le contexte de
+  gestion des langues). Toutes ces dépendances sont répertoriées de manière
+  centralisée dans le fichier de configuration package.json.
+  \item \textbf{Verrouillage des versions et cohérence opérationnelle} : Grâce au fichier
+  généré automatiquement package-lock.json, le système impose
+  l'installation des versions strictes et identiques de chaque paquet et
+  bibliothèque tierce (Third-party Libraries) chez tous les collaborateurs. Cela
+  élimine définitivement les erreurs d'assemblage (Build Errors) dues aux
+  incompatibilités de versions.
+  \item \textbf{Audit et sécurité du code} : NPM permet d'exécuter des analyses de sécurité
+  régulières (NPM Audit) sur les paquets importés afin de détecter et corriger
+  les vulnérabilités potentielles, renforçant ainsi la robustesse et la sécurité de
+  l'infrastructure logicielle du système Nexel.
+\end{itemize}
+
+\section*{Conclusion du chapitre}
+
+Ce chapitre a détaillé l'écosystème technologique complet de Nexel, du frontend
+React/Vite au backend Spring Boot/Spring Security, en passant par la persistance
+MySQL/JPA et les outils de versioning Git/GitHub ainsi que Node.js/NPM. Ces
+choix technologiques, alignés sur les standards industriels, fournissent
+l'infrastructure nécessaire à la concrétisation de la modélisation présentée au
+chapitre précédent. Le chapitre suivant présente la réalisation effective de ces
+choix architecturaux, à travers les interfaces graphiques implémentées et les
+résultats de la phase de validation.

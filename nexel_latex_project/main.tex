@@ -1,0 +1,48 @@
+\input{preamble}
+
+\begin{document}
+
+% ---------- Page de garde ----------
+\pagenumbering{gobble}
+\input{titlepage}
+
+% ---------- Front matter (numérotation romaine) ----------
+\pagenumbering{roman}
+\setcounter{page}{1}
+\input{frontmatter}
+
+% ---------- Table des matières (numérotation romaine) ----------
+\clearpage
+\tableofcontents
+\clearpage
+
+% ---------- Numérotation réelle à partir de l'Introduction Générale ----------
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ---------- Introduction + Chapitre I ----------
+\input{chap0_1}
+
+% ---------- Chapitre II ----------
+\input{chap2}
+
+% ---------- Chapitre III ----------
+\input{chap3}
+
+% ---------- Chapitre IV ----------
+\input{chap4}
+
+% ---------- Chapitre V ----------
+\input{chap5a}
+\input{chap5b}
+
+% ---------- Conclusion Générale ----------
+\input{conclusion}
+
+% ---------- Bibliographie ----------
+\input{biblio}
+
+% ---------- Annexes ----------
+\input{annexes}
+
+\end{document}

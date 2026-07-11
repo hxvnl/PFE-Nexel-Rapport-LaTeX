@@ -1,0 +1,128 @@
+% ============================================================
+%  CHAPITRE II
+% ============================================================
+\clearpage
+\chapter{Analyse des Besoins et Spécifications Fonctionnelles}
+
+\section{Introduction du chapitre}
+
+Ce chapitre est dédié à la formalisation rigoureuse des spécifications logicielles. Il
+détaille les cas d'utilisation fonctionnels essentiels pour les différents profils
+d'utilisateurs et énumère les contraintes techniques non fonctionnelles. Cette
+analyse macroscopique sert de guide absolu pour les phases ultérieures de
+conception et d'implémentation.
+
+\section{Spécifications et exigences fonctionnelles du système}
+
+\subsection{Module d'authentification et contrôle d'accès basé sur les rôles (RBAC)}
+
+Ce module gère la sécurité périmétrique de l'application via une authentification
+stricte. Il implémente un contrôle d'accès basé sur les rôles (RBAC), distinguant
+impérativement les privilèges des administrateurs et des employés. La validation
+de ces droits est exécutée côté serveur à chaque transaction pour empêcher toute
+élévation locale de privilèges.
+
+\subsection{Module de gestion du cycle de vie des projets et macro-tâches}
+
+Ce composant permet la création, la configuration et le suivi des projets de
+l'organisation. Il intègre des outils de planification macroscopique permettant
+d'assigner des ensembles de tâches à des équipes cibles, tout en offrant une mise à
+jour dynamique des états d'avancement pour garantir une visibilité managériale
+optimale.
+
+\subsection{Module de communication, messagerie instantanée et échange multimédia}
+
+Ce module centralise les interactions professionnelles à travers des canaux d'équipe
+dédiés et des discussions privées. Il intègre un pipeline de traitement multimédia
+qui convertit instantanément les fichiers partagés en chaînes de caractères
+encodées en Base64, simplifiant leur transit asynchrone et leur stockage en base de
+données.
+
+\section{Exigences non fonctionnelles}
+
+\subsection{Sécurité, protection des sessions et persistance}
+
+Le système applique des mesures de sécurité étendues aux différentes couches
+applicatives. Les sessions sont sécurisées par des jetons JWT cryptographiques,
+tandis que les mots de passe subissent un hachage fort via l'algorithme BCrypt. La
+persistance à long terme est assurée par une structure relationnelle MySQL robuste.
+
+\subsection{Haute performance et réactivité (Single Page Application)}
+
+L'interface utilisateur doit offrir une fluidité exceptionnelle, éliminant tout
+rechargement complet de page. Le choix de React couplé à Vite garantit un rendu
+dynamique et une synchronisation d'état instantanée, répondant aux exigences
+modernes de réactivité des applications web industrielles.
+
+\subsection{Scalabilité et tolérance aux pannes des flux opérationnels}
+
+L'architecture applicative doit être capable de supporter une augmentation de la
+charge utilisateur sans dégradation des performances. Le découpage Full-Stack
+permet de faire évoluer le serveur Spring Boot et la base de données MySQL de
+manière indépendante, assurant une haute disponibilité et une tolérance accrue aux
+pannes.
+
+\subsection{Justification fonctionnelle et positionnement de Nexel}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.1cm}|X|X|X|}
+\hline
+\rowcolor{tableheader}
+\textbf{Critères de Comparaison} & \textbf{Trello / Asana / Monday} & \textbf{Slack / MS Teams} & \textbf{Plateforme Nexel (Solution Proposée)} \\
+\hline
+Spécialisation Principale &
+Gestion des tâches et des projets uniquement. &
+Communication et messagerie instantanée uniquement. &
+Plateforme hybride intégrée (Gestion de tâches + Communication unifiée). \\
+\hline
+Modèle de Licence et Coût &
+Commercial (SaaS) - Coût élevé par utilisateur. &
+Commercial (SaaS) - Coût récurrent et contraignant. &
+Open-source et propre à l'organisation (Optimisation financière). \\
+\hline
+Contrôle des Données &
+Données hébergées sur des clouds publics tiers. &
+Données hébergées sur des clouds publics tiers. &
+Hébergement local (On-Premise) et souveraineté totale des données. \\
+\hline
+Automatisation de la Planification &
+Manuelle ou via des règles d'automatisation payantes complexes. &
+Non disponible (limité aux bots textuels). &
+Génération de masse intelligente basée sur le produit cartésien. \\
+\hline
+Consommation des Ressources &
+Nécessite une plateforme distincte, provoquant la dispersion de l'utilisateur. &
+Nécessite une plateforme distincte, isolant les flux d'informations. &
+Espace de travail unifié évitant la fragmentation de la concentration. \\
+\hline
+\end{tabularx}
+\caption{Positionnement comparatif de Nexel}
+\end{table}
+
+\section{Au-delà du CRUD basique : automatisation de la planification de masse}
+
+La plateforme Nexel ne se limite pas à la logique élémentaire des systèmes CRUD,
+qui se restreignent à l'enregistrement et à la lecture de données. Elle y ajoute une
+couche d'automatisation capable de générer en masse des tâches à partir d'une
+sélection d'utilisateurs et de dates, réduisant ainsi la saisie manuelle répétitive. Il
+convient de préciser que ce mécanisme repose, en l'état actuel, sur un
+algorithme de génération par boucles imbriquées (voir 5.2.2) plutôt que sur un
+véritable moteur de workflow au sens BPMN (machine à états, transitions
+conditionnelles, routage) ; l'appellation "moteur de workflow" utilisée par
+endroits dans ce document désigne donc, par abus de langage, cette
+automatisation de planification, et non un moteur d'orchestration au sens
+strict --- piste explicitement identifiée comme perspective d'évolution (voir
+Conclusion Générale et Perspectives).
+
+\section*{Conclusion du chapitre}
+
+L'analyse des besoins menée dans ce chapitre a permis de formaliser précisément
+les attentes fonctionnelles (authentification RBAC, gestion des projets et des
+tâches, messagerie unifiée) et non fonctionnelles (sécurité, performance,
+scalabilité) du système Nexel, tout en positionnant clairement la solution par
+rapport aux outils du marché. Ce socle de spécifications constitue la référence
+que la conception orientée objet, développée dans le chapitre suivant, va
+traduire en une architecture UML rigoureuse et cohérente.
